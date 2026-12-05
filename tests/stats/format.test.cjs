@@ -149,8 +149,14 @@ test('tick: one unit and decimal count per axis, distinct labels', () => {
   assert.equal(new Set(fine).size, 3, fine.join(' | '));
   assert.deepEqual(axis([41800, 42000], 200), ['41,800', '42,000']);
 });
+test('a tiny positive time or distance reads "<1", not 0', () => {
+  assert.deepEqual(display('minecraft:custom', 'minecraft:play_time', 100), { text: '<1 min', exact: '5 s' });
+  assert.deepEqual(display('minecraft:custom', 'minecraft:walk_one_cm', 30), { text: '<1 m', exact: '30 cm' });
+  assert.equal(display('minecraft:custom', 'minecraft:play_time', 0).text, '0 min');
+  assert.equal(display('minecraft:custom', 'minecraft:walk_one_cm', 0).text, '0 m');
+  assert.equal(F.signed('minecraft:custom', 'minecraft:play_time', 100).text, '<1 min');
+});
 test('signed drops the sign when the value shows as 0', () => {
-  assert.equal(F.signed('minecraft:custom', 'minecraft:play_time', 100).text, '0 min');
   assert.equal(F.signed('scoreboard', 'digs', 0.2).text, '0');
   assert.equal(F.signed('scoreboard', 'digs', -0.2).text, '0');
 });

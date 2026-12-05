@@ -64,12 +64,15 @@
     const isCustom = itemId(category) === 'custom';
     if (isCustom && /_one_cm$/.test(k)) {
       const m = raw / 100;
+      // a real but tiny value (a gain on a board never is 0) reads "<1 m", not "0 m"
+      if (raw > 0 && Math.round(m) === 0) return { text: '<1 m', exact: group(raw) + ' cm' };
       if (m >= 1000) return { text: compact(Math.round(raw / 1e5)) + ' km', exact: group(Math.round(raw / 1e4) / 10) + ' km' };
       return { text: Math.round(m) + ' m', exact: group(Math.round(m * 10) / 10) + ' m' };
     }
     if (isCustom && TICK_KEYS.indexOf(k) !== -1) {
       const h = raw / 72000;
       const exact = group(Math.round(h * 10) / 10) + ' h';
+      if (raw > 0 && Math.round(raw / 1200) === 0) return { text: '<1 min', exact: group(Math.round(raw / 20)) + ' s' };
       if (h < 1 && Math.round(raw / 1200) < 60) return { text: Math.round(raw / 1200) + ' min', exact };
       if (h < 1) return { text: '1 h', exact };
       return { text: compact(Math.round(h)) + ' h', exact };
@@ -78,10 +81,10 @@
     return { text: compact(raw), exact: group(raw) };
   }
 
-  // A change with an explicit sign: "+3 h", "−3", "0".
+  // A change with an explicit sign: "+3 h", "−3", "0", "<1 min".
   function signed(category, key, raw) {
     const d = display(category, key, raw);
-    return raw > 0 && !/^0( |$)/.test(d.text) ? { text: '+' + d.text, exact: '+' + d.exact } : d;
+    return raw > 0 && !/^(0( |$)|<)/.test(d.text) ? { text: '+' + d.text, exact: '+' + d.exact } : d;
   }
 
   // The display unit for a chart axis whose values reach `maxAbs` (raw): divide raw values by

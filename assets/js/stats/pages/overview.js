@@ -269,17 +269,18 @@
       return '<div class="st-empty"><b>The pulse is still filling in</b>Activity has been recorded since ' + esc(F.date(first)) + '. ' + tail + '</div>';
     }
     const pad = n => String(n).padStart(2, '0'), avg = v => String(Math.round(v * 10) / 10);
+    const ppl = v => avg(v) + (avg(v) === '1' ? ' player' : ' players');
     if (pulseMode === 'clock') {
       let bi = 0;
       d.bin.hours.forEach((v, i) => { if (v > d.bin.hours[bi]) bi = i; });
-      return '<div class="st-empty"><b>Busiest around ' + pad(bi) + ':00 your time</b>' + avg(d.bin.hours[bi]) +
-        ' players online on average then, from ' + d.bin.days + ' days of activity.</div>';
+      return '<div class="st-empty"><b>Busiest around ' + pad(bi) + ':00 your time</b>' + ppl(d.bin.hours[bi]) +
+        ' online on average then, from ' + d.bin.days + ' days of activity.</div>';
     }
     const DAYS = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
     let bd = 0, bh = 0;
     d.bin.grid.forEach((row, i) => row.forEach((v, j) => { if (v > d.bin.grid[bd][bh]) { bd = i; bh = j; } }));
-    return '<div class="st-empty"><b>Busiest on ' + DAYS[bd] + ' around ' + pad(bh) + ':00</b>' + avg(d.bin.grid[bd][bh]) +
-      ' players online on average then, in your local time.</div>';
+    return '<div class="st-empty"><b>Busiest on ' + DAYS[bd] + ' around ' + pad(bh) + ':00</b>' + ppl(d.bin.grid[bd][bh]) +
+      ' online on average then, in your local time.</div>';
   }
 
   function paintPulse() {
@@ -458,25 +459,33 @@
   async function loadTop(my) {
     el.top.innerHTML = TOP_LISTS.map(t => topCard(t, '<p class="st-top-empty">' + esc(topOff(t) || 'Loading…') + '</p>')).join('');
     if (rank.t) { if (topOff(rank.t)) closeRank(); else loadRank(rank.t, 1, true); }
-    const cards = await Promise.all(TOP_LISTS.map(async (t, i) => {
-      const off = topOff(t);
-      if (off) return topCard(t, '<p class="st-top-empty">' + esc(off) + '</p>');
-      let res;
-      try { res = await fetchTop(t, TOP_N); } catch (err) {
-        return topCard(t, '<p class="st-top-empty">' + esc(S.errorText(err)) + '</p>');
-      }
-      const rows = (res && res.rows) || [];
-      if (!rows.length) return topCard(t, '<p class="st-top-empty">Nobody here yet.</p>');
-      const list = '<ol class="st-top-list">' + rows.map(r => '<li>' + topRow(t, r) + '</li>').join('') + '</ol>';
-      const foot = t.by
-        ? '<button type="button" class="st-board-link st-top-more" data-i="' + i + '" aria-controls="ov-rank" aria-expanded="' + (rank.t === t) + '"' +
-          ' aria-label="Full ranking: ' + esc(t.title) + '">Full ranking →</button>'
-        : '<a class="st-board-link" href="' + esc(S.kit.boardHref('stat', t.cat, t.key, st)) + '">Full ranking →</a>';
-      return topCard(t, list, foot);
-    }));
-    if (my !== gen) return;
-    el.top.innerHTML = cards.join('');
-    S.ui.hydrate(el.top);
+    // each card fills in on its own: /rankings?by=badges can take over a second after a snapshot
+    const put = (i, html) => {
+      if (my !== gen) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      const card = tmp.firstChild, old = el.top.children[i];
+      if (old) old.replaceWith(card); else el.top.appendChild(card);
+      S.ui.hydrate(card);
+    };
+    await Promise.all(TOP_LISTS.map(async (t, i) => put(i, await topHtml(t, i))));
+  }
+
+  async function topHtml(t, i) {
+    const off = topOff(t);
+    if (off) return topCard(t, '<p class="st-top-empty">' + esc(off) + '</p>');
+    let res;
+    try { res = await fetchTop(t, TOP_N); } catch (err) {
+      return topCard(t, '<p class="st-top-empty">' + esc(S.errorText(err)) + '</p>');
+    }
+    const rows = (res && res.rows) || [];
+    if (!rows.length) return topCard(t, '<p class="st-top-empty">Nobody here yet.</p>');
+    const list = '<ol class="st-top-list">' + rows.map(r => '<li>' + topRow(t, r) + '</li>').join('') + '</ol>';
+    const foot = t.by
+      ? '<button type="button" class="st-board-link st-top-more" data-i="' + i + '" aria-controls="ov-rank" aria-expanded="' + (rank.t === t) + '"' +
+        ' aria-label="Full ranking: ' + esc(t.title) + '">Full ranking →</button>'
+      : '<a class="st-board-link" href="' + esc(S.kit.boardHref('stat', t.cat, t.key, st)) + '">Full ranking →</a>';
+    return topCard(t, list, foot);
   }
 
   // the full ranking for one /rankings list, paged by the API (limit/offset)

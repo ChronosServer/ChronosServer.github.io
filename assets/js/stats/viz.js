@@ -8,6 +8,7 @@
   const pad2 = n => String(n).padStart(2, '0');
   const num = v => (isFinite(v) && v > 0 ? Number(v) : 0);
   const avgText = v => (Math.round(v * 10) / 10).toString();
+  const players = v => avgText(v) + (avgText(v) === '1' ? ' player' : ' players');
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   function mk(tag, attrs, text) {
@@ -31,7 +32,7 @@
     let bi = 0;
     for (let h = 1; h < 24; h++) if (v[h] > v[bi]) bi = h;
     const label = mx > 0
-      ? `Busiest hour: ${pad2(bi)}:00, ${avgText(v[bi])} players on average`
+      ? `Busiest hour: ${pad2(bi)}:00, ${players(v[bi])} on average`
       : 'No player activity recorded yet';
     const s = svg(el, `-16 -16 ${size + 32} ${size + 32}`, label);
     s.appendChild(mk('circle', { class: 'st-clock-ring', cx: c, cy: c, r: r1, fill: 'none', stroke: 'rgba(235,232,230,.08)' }));
@@ -51,7 +52,7 @@
       } else {
         seg = mk('path', { class: 'st-clock-seg st-clock-idle', stroke: 'rgba(235,232,230,.25)', fill: 'none', d: `M${p(a0, r0)}L${p(a0, r0 + 3)}` });
       }
-      seg.appendChild(mk('title', {}, `${pad2(h)}:00, ${avgText(v[h])} players on average`));
+      seg.appendChild(mk('title', {}, `${pad2(h)}:00, ${players(v[h])} on average`));
       s.appendChild(seg);
       if (h % 6 === 0) {
         s.appendChild(mk('text', {
@@ -71,7 +72,7 @@
     let mx = 0, bd = 0, bh = 0;
     for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) if (g[d][h] > mx) { mx = g[d][h]; bd = d; bh = h; }
     const label = mx > 0
-      ? `Busiest slot: ${DAYS[bd]} ${pad2(bh)}:00, ${avgText(mx)} players on average`
+      ? `Busiest slot: ${DAYS[bd]} ${pad2(bh)}:00, ${players(mx)} on average`
       : 'No player activity recorded yet';
     const LW = 34, TH = 18, CW = 28, CH = 24, GAP = 2;
     const s = svg(el, `0 0 ${LW + 24 * CW} ${TH + 7 * CH}`, label);
@@ -86,7 +87,7 @@
           fill: val > 0 ? 'var(--teal)' : 'rgba(235,232,230,.05)',
           opacity: val > 0 ? (0.15 + 0.85 * val / mx).toFixed(3) : 1
         });
-        r.appendChild(mk('title', {}, `${DAYS[d]} ${pad2(h)}:00, ${avgText(val)} players on average`));
+        r.appendChild(mk('title', {}, `${DAYS[d]} ${pad2(h)}:00, ${players(val)} on average`));
         s.appendChild(r);
       }
     }
