@@ -2,6 +2,7 @@
 layout: default
 permalink: /gallery/
 title: Gallery
+bg: wbg_hallway_1
 ---
 <main class="page">
   <h1>Gallery</h1>
@@ -14,6 +15,7 @@ title: Gallery
   <img id="li" alt="">
   <button class="nb next" id="ln" type="button" aria-label="Next image">&rsaquo;</button>
   <div class="cap" id="lc"></div>
+  <div class="ld" aria-hidden="true"><i></i>Loading</div>
 </dialog>
 <script>
 const $ = id => document.getElementById(id);
@@ -47,6 +49,17 @@ $('g').addEventListener('click', e => { const b = e.target.closest('.g'); if (b)
 $('lx').addEventListener('click', () => $('lb').close());
 $('lp').addEventListener('click', () => show(cur - 1));
 $('ln').addEventListener('click', () => show(cur + 1));
-$('lb').addEventListener('click', e => { if (e.target === $('lb')) $('lb').close(); });
+// close on a click anywhere outside the picture itself, including the empty bars beside it
+// (the <img> box is fixed-size; the picture is letterboxed inside it by object-fit)
+function onPicture(img, x, y) {
+  const r = img.getBoundingClientRect(), nw = img.naturalWidth, nh = img.naturalHeight;
+  if (!nw || !nh) return true;
+  const k = Math.min(r.width / nw, r.height / nh), w = nw * k, h = nh * k;
+  const l = r.left + (r.width - w) / 2, t = r.top + (r.height - h) / 2;
+  return x >= l && x <= l + w && y >= t && y <= t + h;
+}
+$('lb').addEventListener('click', e => {
+  if (e.target === $('lb') || (e.target === $('li') && !onPicture($('li'), e.clientX, e.clientY))) $('lb').close();
+});
 $('lb').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
 </script>
