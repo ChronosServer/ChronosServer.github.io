@@ -65,7 +65,7 @@ stats snapshotter, stats API) writes all the dynamic data this site reads.
 | Storage | `storage.html` (main/dig tabs) | `/data/ms_storage.json`, `/data/dig_storage.json` |
 | Archive | `archive.html` (Discord forum mirror, tag-filterable, 18 a page, links clickable) | `/data/archive.json`; `/data/members.json` for names/avatars, matched by Discord user id (`author_id`), else the post's own name |
 | Status | `status.html` | `/api/status` (live host CPU/RAM/etc.) + `/data/server_status.json` (per-server up/down) |
-| Bolt map | `boltmap.html` (`kind: map`, canvas with pan/zoom) | `/data/boltmap.json` (polls every 5 s only while the scanner reports `progress.complete: false`) |
+| Bolt map | `boltmap.html` (`kind: map`, canvas with pan/zoom) | `/data/boltmap.json` (polls every 5 s only while the scanner reports `progress.complete: false`). Contract: `BOLTMAP.md` (bot doc, excluded from the build). First load draws outward from the hub by `segments[].hub_distance` (once; instant under reduced motion); 2-connection junctions are turns (small dot); stamp uses `generated_at`. `/data/boltmap.svg` stays private: never link it |
 | World map | `worldmap.html` (`kind: map`) | Overviewer at `/map/` in an iframe below the nav; `/map` still works standalone (served on the server, not in this repo) |
 | Stats overview | `/stats/` (`stats/index.html`) | `/api/stats/{meta,totals,keys,spotlight,activity,milestones,firsts}` |
 | Stat explorer | `/stats/explorer/` | `meta`, `keys`, `search`, `leaderboard`, `series`, `totals` |

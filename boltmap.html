@@ -21,6 +21,7 @@ kind: map
     <div><i class="lg-diag"></i> Diagonal bolt</div>
     <div><i class="lg-vert"></i> Vertical section</div>
     <div><i class="lg-dot"></i> Junction</div>
+    <div><i class="lg-turn"></i> Turn</div>
     <div><i class="lg-sq"></i> Station</div>
     <div><i class="lg-hub"></i> Hub station</div>
     <div class="lg-x-row"><b class="lg-x">✕</b> Hub centre</div>
@@ -34,6 +35,11 @@ const canvas = $('canvas'), ctx = canvas.getContext('2d');
 const tip = $('tip'), coordsEl = $('coords'), msg = $('msg'), container = $('bolt');
 
 let data = null;
+// first-draw animation: lines grow outward from the hub at an even speed (blocks per second
+// along the network, from segments[].hub_distance); markers appear as their line reaches them
+const ANIM_SECONDS = 3.5;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let anim = null, animated = false;
 let scale = 1, offsetX = 0, offsetY = 0;
 let dragging = false, dragStartX = 0, dragStartY = 0, dragOffsetX = 0, dragOffsetY = 0;
 
@@ -73,21 +79,22 @@ function draw() {
   const markerR = Math.max(3, lineWidth * 1.6);
   const hubArm = Math.max(12, Math.min(50, wts * 10));
 
+  const reach = anim ? anim.reached() : Infinity;
   for (const seg of data.segments) {
+    // every segment is one straight run; `start` is the end nearer the hub
+    let f = 1;
+    if (anim) {
+      const hd = Number(seg.hub_distance) || 0, len = Math.max(1, Number(seg.length) || 0);
+      if (reach <= hd) continue;
+      f = Math.min(1, (reach - hd) / len);
+    }
     if (seg.type === 'diagonal') { ctx.strokeStyle = 'rgba(235,232,230,.6)'; ctx.setLineDash([]); }
     else if (seg.type === 'vertical') { ctx.strokeStyle = 'rgba(235,232,230,.45)'; ctx.setLineDash([4 * scale, 3 * scale]); }
     else { ctx.strokeStyle = 'rgba(235,232,230,.92)'; ctx.setLineDash([]); }
     ctx.lineWidth = lineWidth;
-    const wps = seg.waypoints;
+    const [sx, sy] = w2c(seg.start.x, seg.start.z), [ex, ey] = w2c(seg.end.x, seg.end.z);
     ctx.beginPath();
-    if (wps && wps.length >= 2) {
-      const [sx, sy] = w2c(wps[0].x, wps[0].z);
-      ctx.moveTo(sx, sy);
-      for (let i = 1; i < wps.length; i++) { const [x, y] = w2c(wps[i].x, wps[i].z); ctx.lineTo(x, y); }
-    } else {
-      const [sx, sy] = w2c(seg.start.x, seg.start.z), [ex, ey] = w2c(seg.end.x, seg.end.z);
-      ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
-    }
+    ctx.moveTo(sx, sy); ctx.lineTo(sx + (ex - sx) * f, sy + (ey - sy) * f);
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -95,16 +102,22 @@ function draw() {
   ctx.lineWidth = 1;
   ctx.fillStyle = '#ebe8e6';
   ctx.strokeStyle = 'rgba(0,0,0,.5)';
+  // junctions with 2 connections are 90° turns: a smaller, plain dot
   for (const j of (data.junctions || [])) {
-    const [px, py] = w2c(j.x, j.z);
-    ctx.beginPath(); ctx.arc(px, py, markerR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (!markerAlpha(j, reach)) continue;
+    ctx.globalAlpha = markerAlpha(j, reach);
+    const [px, py] = w2c(j.x, j.z), turn = Number(j.connections) === 2;
+    ctx.beginPath(); ctx.arc(px, py, turn ? markerR * 0.55 : markerR, 0, Math.PI * 2); ctx.fill();
+    if (!turn) ctx.stroke();
   }
   for (const s of (data.stations || [])) {
-    if (s.is_hub) continue;
+    if (s.is_hub || !markerAlpha(s, reach)) continue;
+    ctx.globalAlpha = markerAlpha(s, reach);
     const [px, py] = w2c(s.x, s.z);
     ctx.fillRect(px - markerR, py - markerR, markerR * 2, markerR * 2);
     ctx.strokeRect(px - markerR, py - markerR, markerR * 2, markerR * 2);
   }
+  ctx.globalAlpha = 1;
   const [hx, hy] = w2c(CENTER_X, CENTER_Z), hubR = markerR * 1.8;
   ctx.fillStyle = '#e5a93c';
   ctx.fillRect(hx - hubR, hy - hubR, hubR * 2, hubR * 2);
@@ -118,6 +131,42 @@ function draw() {
   ctx.stroke();
 }
 
+// ---- load animation
+// how far along the network the line is when it reaches a marker: the nearest segment end
+// within a few blocks (start = hub_distance, end = hub_distance + length)
+function markerReach(m, segs) {
+  let best = Infinity;
+  for (const seg of segs) {
+    const hd = Number(seg.hub_distance) || 0;
+    if (Math.hypot(seg.start.x - m.x, seg.start.z - m.z) <= 24) best = Math.min(best, hd);
+    if (Math.hypot(seg.end.x - m.x, seg.end.z - m.z) <= 24) best = Math.min(best, hd + (Number(seg.length) || 0));
+  }
+  return best;
+}
+function markerAlpha(m, reach) {
+  if (!anim) return 1;
+  const r = anim.markers.get(m);
+  const at = r === undefined || r === Infinity ? anim.total : r;
+  return Math.max(0, Math.min(1, (reach - at) / anim.fade));
+}
+function startAnimation() {
+  const segs = data.segments;
+  if (!segs.some(s => s.hub_distance != null)) return;   // older file: nothing to order by
+  const total = Math.max(1, ...segs.map(s => (Number(s.hub_distance) || 0) + (Number(s.length) || 0)));
+  const speed = total / ANIM_SECONDS, markers = new Map();
+  for (const m of [...(data.junctions || []), ...(data.stations || [])]) markers.set(m, markerReach(m, segs));
+  let t0 = null;
+  anim = { total, markers, fade: speed * 0.25, reached: () => t0 === null ? 0 : (performance.now() - t0) / 1000 * speed };
+  const tick = now => {
+    if (!anim) return;
+    if (t0 === null) t0 = now;
+    if (anim.reached() >= total + anim.fade) anim = null;
+    draw();
+    if (anim) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 // ---- hit testing
 function pointToSegmentDist(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, lenSq = dx * dx + dy * dy;
@@ -126,18 +175,9 @@ function pointToSegmentDist(px, py, ax, ay, bx, by) {
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-function segPolylineDist(mx, my, seg) {
-  const wps = seg.waypoints;
-  if (!wps || wps.length < 2) {
-    const [sx, sy] = w2c(seg.start.x, seg.start.z), [ex, ey] = w2c(seg.end.x, seg.end.z);
-    return pointToSegmentDist(mx, my, sx, sy, ex, ey);
-  }
-  let best = Infinity;
-  for (let i = 0; i < wps.length - 1; i++) {
-    const [sx, sy] = w2c(wps[i].x, wps[i].z), [ex, ey] = w2c(wps[i + 1].x, wps[i + 1].z);
-    best = Math.min(best, pointToSegmentDist(mx, my, sx, sy, ex, ey));
-  }
-  return best;
+function segDist(mx, my, seg) {
+  const [sx, sy] = w2c(seg.start.x, seg.start.z), [ex, ey] = w2c(seg.end.x, seg.end.z);
+  return pointToSegmentDist(mx, my, sx, sy, ex, ey);
 }
 
 function hitTest(mx, my) {
@@ -156,13 +196,13 @@ function hitTest(mx, my) {
     const [px, py] = w2c(s.x, s.z);
     if (Math.hypot(mx - px, my - py) < HIT) return { type: 'station', data: s };
   }
-  for (const seg of (data.segments || [])) if (segPolylineDist(mx, my, seg) < SEG) return { type: 'segment', data: seg };
+  for (const seg of (data.segments || [])) if (segDist(mx, my, seg) < SEG) return { type: 'segment', data: seg };
   return null;
 }
 
 // ---- tooltip (every value from the JSON goes through C.esc)
 function segTypeLabel(seg) {
-  if (seg.type === 'vertical') return 'Vertical section';
+  if (seg.type === 'vertical') return 'Vertical section';   // a climb or drop, drawn top-down
   if (seg.type === 'diagonal' || (seg.direction && String(seg.direction).length === 2)) return 'Diagonal bolt';
   return 'Straight bolt';
 }
@@ -172,11 +212,13 @@ function showTip(e, hit) {
   if (!hit) { tip.hidden = true; return; }
   const d = hit.data;
   if (hit.type === 'segment') {
-    tip.innerHTML = `<b>${segTypeLabel(d)}</b>Direction ${C.esc(d.direction)}<br>Length ${C.esc(d.length)} blocks<br>Start ${xyz(d.start)}<br>End ${xyz(d.end)}`;
+    tip.innerHTML = `<b>${segTypeLabel(d)}</b>Direction ${C.esc(d.direction)}<br>Length ${C.esc(d.length)} blocks<br>Start ${xyz(d.start)}<br>End ${xyz(d.end)}` +
+      (d.hub_distance != null ? `<br>${n(d.hub_distance)} blocks from the hub` : '');
   } else if (hit.type === 'junction') {
-    tip.innerHTML = `<b>Junction</b>${C.esc(d.connections)} connections<br>${xyz(d)}`;
+    tip.innerHTML = Number(d.connections) === 2 ? `<b>Turn</b>${xyz(d)}`
+      : `<b>Junction</b>${C.esc(d.connections)} lines meet<br>${xyz(d)}`;
   } else {
-    tip.innerHTML = `<b>${d.is_hub ? 'Hub station' : 'Station'}</b>${xyz(d)}`;
+    tip.innerHTML = `<b>${d.is_hub ? 'Hub station' : 'Station'}</b>${d.is_hub ? '' : 'Line end<br>'}${xyz(d)}`;
   }
   tip.hidden = false;
   const r = container.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
@@ -251,18 +293,27 @@ async function load() {
   try {
     const { data: d, at } = await C.json('/data/boltmap.json');
     data = d;
+    const failed = Number(d.summary && d.summary.chunks_failed) || 0;
     $('stats').textContent = count((d.segments || []).length, 'segment', 'segments') + ' · ' +
       count((d.junctions || []).length, 'junction', 'junctions') + ' · ' + count((d.stations || []).length, 'station', 'stations') +
-      ' · ' + count(d.total_length, 'block', 'blocks') + ' of bolt';
-    // a scan is a one-off, so its age is information, not a warning: never amber
-    C.stamp($('stamp'), at, Infinity);
-    $('stamp').textContent = 'Scanned ' + C.ago(at);
+      ' · ' + count(d.total_length, 'block', 'blocks') + ' of bolt' +
+      (failed ? ' · ' + count(failed, 'chunk', 'chunks') + ' unreadable, some lines may stop short' : '');
+    // when the map was made: generated_at (a running scan rewrites the file but keeps the old
+    // map), else the file's Last-Modified. A one-off, so its age is information: never amber.
+    const made = d.generated_at && !isNaN(Date.parse(d.generated_at)) ? new Date(d.generated_at) : at;
+    C.stamp($('stamp'), made, Infinity);
+    $('stamp').textContent = 'Scanned ' + C.ago(made);
     if (!d.progress || !d.progress.complete) {
       // the scanner is still running: show progress and check again shortly
       msg.hidden = false;
       msg.textContent = 'Scanning… ' + n(d.progress && d.progress.blocks_found) + ' blocks found so far';
       setTimeout(load, 5000);
     } else msg.hidden = true;
+    // animate once, on the first map shown; the 5 s polls during a scan just redraw
+    if (!animated && (d.segments || []).length) {
+      animated = true;
+      if (!reduceMotion.matches) startAnimation();
+    }
     draw();
   } catch (e) {
     msg.hidden = false;

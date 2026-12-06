@@ -276,6 +276,7 @@ body.kind-map .foot{display:none}
 .lg-diag{width:22px;height:2px;background:rgba(235,232,230,.6)}
 .lg-vert{width:22px;height:0;border-top:2px dashed rgba(235,232,230,.45)}
 .lg-dot{width:8px;height:8px;margin:0 7px;border-radius:50%;background:var(--ink)}
+.lg-turn{width:4px;height:4px;margin:0 9px;border-radius:50%;background:var(--ink)}
 .lg-sq{width:8px;height:8px;margin:0 7px;background:var(--ink)}
 .lg-hub{width:10px;height:10px;margin:0 6px;background:var(--amber)}
 .lg-x{width:22px;text-align:center;font-weight:400;color:var(--red)}
