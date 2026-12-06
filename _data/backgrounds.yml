@@ -9,3 +9,94 @@ chronos_spawn:
   pos: "50% 55%"
   scrim: 0.6
   accent: "#3f9d98"
+
+dig_monument:
+  src: /assets/bg/dig_monument
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560"
+
+main_storage:
+  src: /assets/bg/main_storage
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920"
+
+cave_spider:
+  src: /assets/bg/cave_spider
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560"
+
+spider:
+  src: /assets/bg/spider
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560"
+
+doak_night:
+  src: /assets/bg/doak_night
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920"
+
+barter:
+  src: /assets/bg/barter
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560"
+
+wbg_night:
+  src: /assets/bg/wbg_night
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560,3840"
+
+wbg_1:
+  src: /assets/bg/wbg_1
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560,3840"
+
+wbg_2:
+  src: /assets/bg/wbg_2
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560,3840"
+
+wbg_3:
+  src: /assets/bg/wbg_3
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560,3840"
+
+wbg_hallway_1:
+  src: /assets/bg/wbg_hallway_1
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560,3840"
+
+wbg_hallway_2:
+  src: /assets/bg/wbg_hallway_2
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560,3840"
+
+wbg_render:
+  src: /assets/bg/wbg_render
+  pos: "50% 50%"
+  scrim: 0.6
+  accent: "#3f9d98"
+  widths: "640,1280,1920,2560,3840"
