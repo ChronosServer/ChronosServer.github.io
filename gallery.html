@@ -19,9 +19,20 @@ title: Gallery
 const $ = id => document.getElementById(id);
 let list = [], cur = 0;
 const nameOf = p => { try { return decodeURIComponent(p.split('/').pop()); } catch (e) { return p; } };
+let want = '';
+const wrap = i => (i + list.length) % list.length;
+// Show the grid thumbnail straight away (already loaded), swap to the full image once it
+// has downloaded, and fetch the neighbours in the background so next/prev are instant.
 function show(i) {
-  cur = (i + list.length) % list.length;
-  $('li').src = list[cur];
+  cur = wrap(i);
+  const full = list[cur], li = $('li'), thumb = $('g').querySelector(`[data-i="${cur}"] img`);
+  want = full;
+  li.classList.add('lo');
+  li.src = thumb ? thumb.src : full;
+  const pre = new Image();
+  pre.onload = pre.onerror = () => { if (want !== full) return; li.src = full; li.classList.remove('lo'); };
+  pre.src = full;
+  [cur + 1, cur - 1].forEach(j => { new Image().src = list[wrap(j)]; });
   $('lc').textContent = (cur + 1) + ' / ' + list.length + '   ' + nameOf(list[cur]);
 }
 fetch('/gallery/index.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('gallery/index.json returned HTTP ' + r.status); return r.json(); }).then(l => {
