@@ -82,9 +82,9 @@ new IntersectionObserver((es, o) => {
   if (!es[0].isIntersecting) return;
   o.disconnect();
   srv.then(r => { const s = servers(r); if (s.length) put('t-status', s.filter(v => v === 'Online').length + ' / ' + s.length + ' online'); }).catch(() => {});
-  C.json('/data/members.json').then(({data}) => put('t-members', data.members.length + ' members')).catch(() => {});
-  C.json('/data/ms_storage.json').then(({data}) => put('t-storage', Object.keys(data).length + ' item types')).catch(() => {});
-  C.json('/data/archive.json').then(({data}) => put('t-archive', data.length + ' posts')).catch(() => {});
+  C.json('/data/members.json').then(({data}) => put('t-members', data.members.length.toLocaleString('en-GB') + ' members')).catch(() => {});
+  C.json('/data/ms_storage.json').then(({data}) => put('t-storage', Object.keys(data).length.toLocaleString('en-GB') + ' item types')).catch(() => {});
+  C.json('/data/archive.json').then(({data}) => put('t-archive', data.length.toLocaleString('en-GB') + ' posts')).catch(() => {});
 }, {rootMargin: '200px'}).observe(document.getElementById('explore'));
 
 fetch('/gallery/index.json', {cache: 'no-cache'}).then(r => r.json()).then(list => {
