@@ -17,9 +17,7 @@ kind: map
     <div id="coords">X: – &nbsp; Z: –</div>
   </div>
   <div class="panel bolt-legend" aria-label="Legend">
-    <div><i class="lg-line"></i> Straight bolt</div>
-    <div><i class="lg-diag"></i> Diagonal bolt</div>
-    <div><i class="lg-vert"></i> Vertical section</div>
+    <div><i class="lg-line"></i> Bolt line</div>
     <div><i class="lg-dot"></i> Junction</div>
     <div><i class="lg-turn"></i> Turn</div>
     <div><i class="lg-sq"></i> Station</div>
@@ -80,6 +78,7 @@ function draw() {
   const hubArm = Math.max(12, Math.min(50, wts * 10));
 
   const reach = anim ? anim.reached() : Infinity;
+  ctx.lineCap = 'round';   // segments are drawn one by one: round ends make clean corners
   for (const seg of data.segments) {
     // every segment is one straight run; `start` is the end nearer the hub
     let f = 1;
@@ -88,16 +87,15 @@ function draw() {
       if (reach <= hd) continue;
       f = Math.min(1, (reach - hd) / len);
     }
-    if (seg.type === 'diagonal') { ctx.strokeStyle = 'rgba(235,232,230,.6)'; ctx.setLineDash([]); }
-    else if (seg.type === 'vertical') { ctx.strokeStyle = 'rgba(235,232,230,.45)'; ctx.setLineDash([4 * scale, 3 * scale]); }
-    else { ctx.strokeStyle = 'rgba(235,232,230,.92)'; ctx.setLineDash([]); }
+    // one colour for every kind (owner): the tooltip says straight / diagonal / vertical
+    ctx.strokeStyle = '#d9d6d5';   // = rgba(235,232,230,.92) on the page background, opaque so joints don't double up
     ctx.lineWidth = lineWidth;
     const [sx, sy] = w2c(seg.start.x, seg.start.z), [ex, ey] = w2c(seg.end.x, seg.end.z);
     ctx.beginPath();
     ctx.moveTo(sx, sy); ctx.lineTo(sx + (ex - sx) * f, sy + (ey - sy) * f);
     ctx.stroke();
-    ctx.setLineDash([]);
   }
+  ctx.lineCap = 'butt';
 
   ctx.lineWidth = 1;
   ctx.fillStyle = '#ebe8e6';

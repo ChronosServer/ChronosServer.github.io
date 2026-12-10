@@ -6,7 +6,7 @@ hub and writes what the website's bolt map (`/boltmap/`) draws. Design:
 
 ## Running it
 - `/boltscan` (admin only, also `!!boltscan`): scans now and posts the result with
-  `boltmap.svg` attached.
+  `boltmap.svg` and `boltmap.png` attached.
 - Weekly: the cog checks every hour and scans when no scan succeeded since the last
   `weekly_day` + `weekly_time_utc` slot (default Sunday 04:00 UTC); a failed weekly scan is
   retried at most once a day. Survives restarts (last success and last attempt in
@@ -21,10 +21,13 @@ hub and writes what the website's bolt map (`/boltmap/`) draws. Design:
 |---|---|
 | `boltmap.json` | read by the page: `segments`, `junctions`, `stations`, `total_length`, `progress`; plus `segments[].hub_distance`, `generated_at`, `scan_seconds`, `summary` |
 | `boltmap.svg` | lines only, for video: one `<path>` per branch, drawn away from the hub |
+| `boltmap.png` | the same lines as a picture: transparent background, line colour `#ebe8e6`, north up, longest side 4096 px (~0.6 px per block on today's network) |
 | `boltmap.json.prev` | the previous map, only while a scan runs |
 
-`boltmap.json` is in the site's nginx `/data/` whitelist; `boltmap.svg` is not (add it to
-that regex only if it should be public; the Discord attachment works regardless).
+`boltmap.json` is in the site's nginx `/data/` whitelist; `boltmap.svg` and `boltmap.png` may
+not be (add them to that regex only if they should be public; the Discord attachments work
+regardless). Each scan overwrites `boltmap.png`: a `boltmap.png` there from before
+2026-12-06 (not written by this bot) is replaced.
 
 `summary`: `rails` (rails kept), `chunks_read`, `chunks_failed` (unreadable chunks, skipped:
 mid-save or LZ4-compressed; a line cut by one ends there without a station), `clipped` (rails at the `max_radius` edge), `single_lane` (lines
@@ -57,11 +60,28 @@ rail systems touching the network, left out).
   `connections` = lines meeting, 2 = a turn). Every line end is a station (the drop-in /
   slime-elevator kind), except ends at `max_radius`.
 - Lines become straight segments in 8 directions (`N` = -z). `vertical` = rises or drops at
-  least 8 blocks and at least 1 per 4 along.
+  least 8 blocks and at least 1 per 4 along (the page draws every type the same colour since
+  2026-12-10; only the tooltip names it).
+- Straightening (`boltmap/geometry.py`, owner 2026-12-10: clean turns, no small elbows): each
+  simplified piece is snapped to one direction and one offset (a whole line), pieces shorter
+  than `MIN_RUN` (5) are dropped, and corners sit where neighbouring lines cross. A junction
+  sits where its arms' lines cross (the crossing most arms pass through); a station is slid
+  onto its line (its detector/activator rails are on one lane, a few blocks off centre); a line
+  whose last few blocks bend at a crossing goes straight into the node instead.
 
 Tuning constants are at the top of `boltmap/analyze.py` and `boltmap/crawl.py`; tests run the
 whole scanner on `tests/fixtures/bolt_network_example.litematic` (the owner's schematic,
-origin (-181, 86, -1862)), so `python -m pytest tests/test_boltmap_*.py` checks a change.
+origin (-181, 86, -1862)) and on `tests/fixtures/bolt_network_example_2.json.gz` (the owner's
+second schematic, origin (264, 124, -162): the hub, station loops, a line dropping to y 67;
+stored as only the rails, pistons, chests and hoppers plus its region boxes, since the
+litematic reader is too slow for its 5M blocks), so `python -m pytest tests/test_boltmap_*.py`
+checks a change.
+
+## The page (`ChronosServer.github.io/boltmap.html`)
+Draws `segments` start to end in one colour whatever their `type` (owner, 2026-12-10; the
+tooltip names straight / diagonal / vertical; the legend has one "Bolt line" entry), with round
+line caps so corners join.
+Junctions and stations sit exactly on the line ends, so markers line up without any offset.
 
 ## Animating the SVG in DaVinci Resolve
 Paths are named `line-<index>-d<distance>`, where distance = blocks along the network from

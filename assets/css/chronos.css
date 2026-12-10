@@ -272,9 +272,7 @@ body.kind-map .foot{display:none}
 .bolt-legend{position:absolute;right:1rem;bottom:1rem;z-index:5;padding:.6rem .9rem;font:400 .7rem/1.85 var(--mono);color:var(--ink)}
 .bolt-legend div{display:flex;align-items:center;gap:.55rem}
 .bolt-legend i{display:inline-block;flex:none}
-.lg-line{width:22px;height:2px;background:rgba(235,232,230,.92)}
-.lg-diag{width:22px;height:2px;background:rgba(235,232,230,.6)}
-.lg-vert{width:22px;height:0;border-top:2px dashed rgba(235,232,230,.45)}
+.lg-line{width:22px;height:2px;background:#d9d6d5}
 .lg-dot{width:8px;height:8px;margin:0 7px;border-radius:50%;background:var(--ink)}
 .lg-turn{width:4px;height:4px;margin:0 9px;border-radius:50%;background:var(--ink)}
 .lg-sq{width:8px;height:8px;margin:0 7px;background:var(--ink)}
