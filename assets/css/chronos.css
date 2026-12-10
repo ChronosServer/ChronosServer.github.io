@@ -121,7 +121,7 @@ h2{font:500 .78rem var(--mono);letter-spacing:.18em;text-transform:uppercase;mar
   .js .reveal,.js .reveal.in{opacity:1!important;transform:none!important;transition:none!important}
   .links a::after,.dd-btn::after,.meter b{transition:none}
   .member,.item,.post,.member img,.item img,.post img,.g img{transition:border-color .2s,background-color .2s,color .2s!important}
-  .member:hover,.item:hover,.post:hover,.member:active,.item:active,.post:active,.member:hover img,.item:hover img,.post:hover img,.g:hover img{transform:none!important}
+  .member:hover,.item:hover,.post:hover,.member:active,.item:active,.post:active,.member:hover img,.item:hover img,.post:hover img,.g:hover img,.member.mc::after{transform:none!important}
 }
 
 /* home: learn more, explore tiles, join cards */
@@ -178,6 +178,10 @@ select.search{width:auto}
 .member span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .member.off{opacity:.5}
 .member.off img{filter:grayscale(1)}
+.member.mc{color:inherit;text-decoration:none}
+.member.mc::after{content:"\203A";margin-left:auto;padding-left:.2rem;font:500 1.05rem/1 var(--mono);color:var(--mute);opacity:.45;transition:color .2s,opacity .2s,transform .2s var(--ease)}
+.member.mc:hover::after,.member.mc:focus-visible::after{color:var(--teal);opacity:1;transform:translateX(2px)}
+.member.mc:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-color:var(--teal)}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
 .item{display:flex;align-items:center;gap:.7rem;padding:.45rem .7rem;border:1px solid var(--line);background:var(--panel);border-radius:3px;transition:border-color .2s,background-color .2s,transform .2s var(--ease)}
 .item img{width:28px;height:28px;image-rendering:pixelated;flex:none;transition:transform .25s var(--ease)}
@@ -256,7 +260,7 @@ dialog.lb[open]{display:flex;align-items:center;justify-content:center}
 .maphead a:hover{color:#fff;border-color:var(--teal)}
 body.kind-map .foot{display:none}
 /* bolt map: full-bleed canvas with overlays in the panel style */
-.bolt{overflow:hidden;cursor:grab;touch-action:none}
+.bolt{overflow:hidden;cursor:grab;touch-action:none;background:rgba(5,7,8,.86)}
 .bolt.drag{cursor:grabbing}
 .bolt canvas{position:absolute;inset:0;display:block}
 .bolt-top{position:absolute;top:.8rem;left:1rem;right:1rem;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem;pointer-events:none}

@@ -14,17 +14,22 @@ bg: dig_monument
 const $ = id => document.getElementById(id);
 const G = [['Members', 'members', ''], ['Trial members', 'trial', ''], ['Inactive', 'inactive', ' off']];
 let DATA = null;
+// `minecraft` is {uuid, name} or null; older files lack the key
+const mc = m => m.minecraft && m.minecraft.uuid ? m.minecraft : null;
 function render() {
   const q = $('q').value.trim().toLowerCase();
   $('out').innerHTML = G.map(([label, key, cls]) => {
     // the account's own name (C.person), not the server nickname; the filter also finds the
-    // username and nickname
-    const list = (DATA[key] || []).filter(m => !q || [C.person.name(m), m.username, m.name].some(n => n && n.toLowerCase().includes(q)))
+    // username, nickname and linked Minecraft name
+    const list = (DATA[key] || []).filter(m => !q || [C.person.name(m), m.username, m.name, mc(m) && mc(m).name].some(n => n && n.toLowerCase().includes(q)))
       .sort((a, b) => C.person.name(a).localeCompare(C.person.name(b), 'en', {sensitivity: 'base'}));
     if (!list.length) return '';
     return `<h2>${label} <span class="pill">${list.length}</span></h2><div class="members">` +
-      list.map(m => { const n = C.person.name(m), u = m.username && m.username !== n ? m.username : '';
-        return `<div class="member${cls}"${u ? ` title="@${C.esc(u)}"` : ''}><img src="${C.esc(m.avatar)}" alt="" width="36" height="36" loading="lazy"><span>${C.esc(n)}</span></div>`; }).join('') + '</div>';
+      list.map(m => { const n = C.person.name(m), u = m.username && m.username !== n ? m.username : '', l = mc(m);
+        const inner = `<img src="${C.esc(m.avatar)}" alt="" width="36" height="36" loading="lazy"><span>${C.esc(n)}</span>`;
+        // a linked Minecraft account makes the card a link to that player's stats (by uuid)
+        if (l) return `<a class="member mc${cls}" href="/stats/player/?p=${encodeURIComponent(l.uuid)}" title="Stats for ${C.esc(n)}${u ? ` (@${C.esc(u)})` : ''}" aria-label="Stats for ${C.esc(n)}">${inner}</a>`;
+        return `<div class="member${cls}"${u ? ` title="@${C.esc(u)}"` : ''}>${inner}</div>`; }).join('') + '</div>';
   }).join('') || '<div class="panel err">No members match.</div>';
 }
 C.json('/data/members.json').then(({data, at}) => { DATA = data; C.stamp($('st'), at); render(); }).catch(e => { $('st').textContent = 'Unavailable'; C.fail($('out'), e); });
