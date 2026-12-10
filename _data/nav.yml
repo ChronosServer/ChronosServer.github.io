@@ -2,7 +2,7 @@
 - {title: Members, url: /members/, desc: "Every member, past and present."}
 - {title: Gallery, url: /gallery/, desc: "The builds, up close."}
 - {title: Storage, url: /storage/, desc: "Every item in storage, counted from the world itself."}
-- {title: Archive, url: /archive/, desc: "The public forum, kept on record."}
+- {title: Archive, url: /archive/, desc: "Redstone contraptions from our members, ready to download."}
 - {title: Status, url: /status/, desc: "The machine and every server on it, live."}
 - {title: Stats, url: /stats/, desc: "Every stat on every server, years of history.", hint: "Live", children: [{title: Overview, url: /stats/}, {title: Explorer, url: /stats/explorer/}, {title: Scoreboards, url: /stats/scoreboards/}, {title: Player, url: /stats/player/}, {title: Compare, url: /stats/compare/}, {title: Milestones, url: /stats/milestones/}]}
 - {title: Bolt map, url: /boltmap/, desc: "The nether bolt network, scanned from the world files.", hint: "Interactive"}
