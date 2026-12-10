@@ -211,7 +211,7 @@ function showTip(e, hit) {
   if (!hit) { tip.hidden = true; return; }
   const d = hit.data;
   if (hit.type === 'segment') {
-    tip.innerHTML = `<b>${segTypeLabel(d)}</b>Direction ${C.esc(d.direction)}<br>Length ${C.esc(d.length)} blocks<br>Start ${xyz(d.start)}<br>End ${xyz(d.end)}` +
+    tip.innerHTML = `<b>${segTypeLabel(d)}</b>Direction ${C.esc(d.direction)}<br>Length ${n(d.length)} blocks<br>Start ${xyz(d.start)}<br>End ${xyz(d.end)}` +
       (d.hub_distance != null ? `<br>${n(d.hub_distance)} blocks from the hub` : '');
   } else if (hit.type === 'junction') {
     tip.innerHTML = Number(d.connections) === 2 ? `<b>Turn</b>${xyz(d)}`
