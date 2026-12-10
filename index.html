@@ -15,17 +15,17 @@ bg: chronos_spawn
 </header>
 
 <section class="sec reveal" id="about">
-  <h2>What is Chronos</h2>
+  <h2>The server</h2>
   <div class="about">
     <div>
       <p>Chronos is a technical Minecraft server, dedicated to making the best tech possible.</p>
-      <p>We run a network of worlds on our own high-performance hardware: a main survival SMP, creative worlds for building and testing, and snapshot servers for what comes next.</p>
+      <p>At its centre is the main survival SMP, surrounded by creative worlds for designing and testing, and snapshot servers already running what Minecraft hasn't released yet. Every world runs on hardware we own and operate ourselves.</p>
       <div class="more-wrap" id="more"><div class="more-body"><div>
-        <p>The hardware is an AMD Ryzen 9 7950X3D with 128 GB of DDR5 ECC memory, running every world in the network.</p>
-        <p>Besides the main SMP there are several creative worlds, a mirror world, snapshot servers for upcoming versions, and building, tour and public worlds.</p>
-        <p>Patrons also get the Chronos Season SMP, which resets every six months with a new gameplay style chosen by vote.</p>
+        <p><b>Built on our own machine.</b> The whole network runs on a single AMD Ryzen 9 7950X3D with 128 GB of DDR5 ECC memory: no shared hosting and no rented slots, with the headroom to run the farms we actually want to build.</p>
+        <p><b>A network of worlds.</b> Alongside the main SMP there are several creative worlds, a mirror world, snapshot servers for upcoming versions, and dedicated building, tour and public worlds.</p>
+        <p><b>A new season every six months.</b> Patrons also get the Chronos Season SMP. It resets every six months, and each time members vote on the gameplay style for the next one.</p>
       </div></div></div>
-      <button class="toggle" type="button" aria-expanded="false" aria-controls="more"><span>Learn more</span></button>
+      <button class="toggle" type="button" aria-expanded="false" aria-controls="more"><span>The details</span></button>
     </div>
     <div class="spec" aria-label="Live server numbers">
       <div><span>Servers online</span><b id="s-srv">-</b></div>
@@ -42,7 +42,7 @@ bg: chronos_spawn
 </section>
 
 <section class="sec" id="explore">
-  <h2 class="reveal">Explore</h2>
+  <h2 class="reveal">Inside Chronos</h2>
   {% assign td = "0,60,110,150,185,215,240" | split: "," %}{% assign n = 0 %}
   {% comment %}sections with sub-pages (children in nav.yml) lead the grid as a full-width tile{% endcomment %}
   {% assign parents = site.data.nav | where_exp: "l", "l.children" %}{% assign singles = site.data.nav | where_exp: "l", "l.children == nil" %}{% assign explore = parents | concat: singles %}
@@ -52,7 +52,7 @@ bg: chronos_spawn
 </section>
 
 <section class="sec" id="join">
-  <h2 class="reveal">Join the community</h2>
+  <h2 class="reveal">Get in</h2>
   <div class="join">
     {% for s in site.data.social %}<a class="card{% if forloop.first %} big{% endif %} reveal" style="--d:{{ forloop.index0 | times: 70 }}ms" href="{{ s.url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ s.path }}"/></svg><h3>{{ s.name }}</h3><p>{{ s.desc }}</p><span class="go">{{ s.cta }}</span></a>{% endfor %}
   </div>
@@ -66,7 +66,7 @@ const servers = r => Object.values(r.data.servers || r.data).filter(v => typeof 
 document.querySelector('.toggle').addEventListener('click', e => {
   const open = document.getElementById('more').classList.toggle('open');
   e.currentTarget.setAttribute('aria-expanded', open);
-  e.currentTarget.querySelector('span').textContent = open ? 'Show less' : 'Learn more';
+  e.currentTarget.querySelector('span').textContent = open ? 'Show less' : 'The details';
 });
 
 C.json('/api/status').then(({data: d}) => {
