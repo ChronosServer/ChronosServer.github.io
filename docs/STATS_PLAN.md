@@ -43,7 +43,7 @@ player/stat/scoreboard can be viewed over 1 day / 1 week / 1 month / 6 months
 Core:
 - **Stat Explorer** — search/browse any vanilla stat or custom scoreboard,
   across any server/scope, with autocomplete for both stat names and player
-  names, player head icons (via Crafatar), sortable leaderboards.
+  names, player head icons (our own `/cache/heads/<uuid>.png`, see STATS_API.md "Images"), sortable leaderboards.
 - **Scoreboards** — separate from vanilla stats view; vanilla-mirrored
   objectives hidden here (already captured via stat snapshots) to avoid
   showing the same number twice under two different names.
@@ -129,6 +129,6 @@ aren't part of the same subsystem the way the six stats views are.
    Chronos design system (dark panels, teal accent, Syncopate/IBM Plex,
    scroll-reveal — see website's CLAUDE.md), built from the Design/
    Engineering/Impeccable/taste/Emil-Kowalski skill set now installed in
-   Claude Code for this. The kickoff prompt is `STATS_FRONTEND_PROMPT.md`; the
-   data contract is `STATS_API.md`. History starts years before 2026-11-24 on SMP
+   Claude Code for this (kicked off 2026-11-25; the one-time kickoff prompt is gone,
+   see git history). The data contract is `docs/STATS_API.md`. History starts years before 2026-11-24 on SMP
    (backups imported), so the UI reads dates and presets from the API.

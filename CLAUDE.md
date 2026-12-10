@@ -60,12 +60,12 @@ stats snapshotter, stats API) writes all the dynamic data this site reads.
 | Page | File | Data |
 |---|---|---|
 | Home | `index.html` (`kind: home`) | hero, about/spec, explore tiles with live counts, gallery strip, Join cards from `social.yml`; `/data/server_status.json`, `/api/status`, members/ms_storage/archive JSON, `/gallery/index.json` |
-| Members | `members.html` | `/data/members.json` (shows `C.person.name`: global name, username, nickname last) |
+| Members | `members.html` | `/data/members.json` (shows `C.person.name`: global name, username, nickname last). A member with `minecraft: {uuid, name}` (null/missing = not linked) is an `<a class="member mc">` to `/stats/player/?p=<uuid>`; the filter also matches that name |
 | Gallery | `gallery.html` | `/gallery/index.json` + `/gallery/thumbs/` (built by deploy.sh, images live only on the server) |
 | Storage | `storage.html` (main/dig tabs) | `/data/ms_storage.json`, `/data/dig_storage.json` |
 | Archive | `archive.html` (Discord forum mirror, tag-filterable, 18 a page, links clickable) | `/data/archive.json`; `/data/members.json` for names/avatars, matched by Discord user id (`author_id`), else the post's own name |
 | Status | `status.html` | `/api/status` (live host CPU/RAM/etc.) + `/data/server_status.json` (per-server up/down) |
-| Bolt map | `boltmap.html` (`kind: map`, canvas with pan/zoom) | `/data/boltmap.json` (polls every 5 s only while the scanner reports `progress.complete: false`). Contract: `BOLTMAP.md` (bot doc, excluded from the build). First load draws outward from the hub by `segments[].hub_distance` (once; instant under reduced motion); 2-connection junctions are turns (small dot); stamp uses `generated_at`. Every segment one solid colour `#d9d6d5` with round caps whatever its `type` (owner, 2026-12-10; `type` only names it in the tooltip; legend has one "Bolt line" entry). `/data/boltmap.svg` stays private: never link it |
+| Bolt map | `boltmap.html` (`kind: map`, canvas with pan/zoom) | `/data/boltmap.json`; the site background shows through a heavy black filter (`.bolt` background) (polls every 5 s only while the scanner reports `progress.complete: false`). Contract: `docs/BOLTMAP.md` (bot doc). First load draws outward from the hub by `segments[].hub_distance` (once; instant under reduced motion); 2-connection junctions are turns (small dot); stamp uses `generated_at`. Every segment one solid colour `#d9d6d5` with round caps whatever its `type` (owner, 2026-12-10; `type` only names it in the tooltip; legend has one "Bolt line" entry). `/data/boltmap.svg` stays private: never link it |
 | World map | `worldmap.html` (`kind: map`) | Overviewer at `/map/` in an iframe below the nav; `/map` still works standalone (served on the server, not in this repo) |
 | Stats overview | `/stats/` (`stats/index.html`) | `/api/stats/{meta,totals,keys,spotlight,activity,milestones,firsts}` |
 | Stat explorer | `/stats/explorer/` | `meta`, `keys`, `search`, `leaderboard`, `series`, `totals` |
@@ -95,8 +95,8 @@ and `/api/stats/*` (Stats API, below).
 
 ## Stats section
 Frontend for the bot's read-only `/api/stats/*` (FastAPI behind nginx). Contract:
-`STATS_API.md` (owner's copy, committed) — build against it, don't invent fields; if a live
-response disagrees, report it (backend gets fixed, not worked around). `STATS_PLAN.md` is
+`docs/STATS_API.md` (owner's copy, committed) — build against it, don't invent fields; if a live
+response disagrees, report it (backend gets fixed, not worked around). `docs/STATS_PLAN.md` is
 the scope doc. Open backend issues go in
 `TEMP_FOR_BOT.md` (owner scratch note, gitignored, like all `TEMP_*.md`).
 
@@ -158,8 +158,9 @@ the scope doc. Open backend issues go in
   their error state locally unless proxied.
 
 ## Known gotchas (don't re-debug these)
-- Jekyll `_config.yml` excludes `deploy.sh`, `README.md`, `LICENSE`, `tools`, gemfiles,
-  `CLAUDE.md`, the three `STATS_*.md` docs and `TEMP_*.md` scratch notes (also gitignored) from the built site — they were being
+- Jekyll `_config.yml` excludes `deploy.sh`, `README.md`, `LICENSE`, `tools`, `tests`, gemfiles,
+  `CLAUDE.md`, `docs/` (the `STATS_*.md` and `BOLTMAP.md` contracts, synced from the bot's `docs/`) and
+  `TEMP_*.md` scratch notes (also gitignored) from the built site — they were being
   served publicly before this was added. Any new repo-only file must be added to
   `exclude` too (Jekyll copies non-underscore files verbatim).
 - `deploy.sh` has `set -eo pipefail` and `cd` to its own directory — don't remove
